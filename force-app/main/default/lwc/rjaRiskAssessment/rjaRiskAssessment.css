@@ -134,8 +134,16 @@ table {
     color: var(--slds-g-color-neutral-base-30, #5c5c5c);
 }
 
+.axis-col {
+    width: 1.25rem;
+}
+
+.label-col {
+    width: 4.25rem;
+}
+
 .likelihood-axis {
-    width: 1.5rem;
+    padding: 0;
     vertical-align: middle;
 }
 
@@ -146,7 +154,7 @@ table {
 }
 
 .row-label {
-    width: 5rem;
+    padding: 0 var(--slds-g-spacing-1, 0.25rem) 0 0;
     text-align: right;
     overflow-wrap: anywhere;
 }
