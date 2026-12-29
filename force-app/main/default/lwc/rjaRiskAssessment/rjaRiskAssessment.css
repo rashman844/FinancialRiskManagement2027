@@ -1,0 +1,188 @@
+/*
+ * Styling follows SLDS 2: colours, spacing and radii come from global styling hooks
+ * (--slds-g-*) with the fall back after the comma for older orgs. The five risk
+ * bands are semantic colours with no SLDS equivalent, so they are defined once as
+ * component-level custom properties below.
+ */
+:host {
+    display: block;
+    --rja-tone-low: #d9efd0;
+    --rja-tone-low-med: #fff4b8;
+    --rja-tone-medium: #e8b9b4;
+    --rja-tone-med-high: #fbd2a6;
+    --rja-tone-high: #f5a79d;
+    --rja-tone-none: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    --rja-tone-text: var(--slds-g-color-neutral-base-10, #181818);
+    --rja-focus: var(--slds-g-color-brand-base-50, #0176d3);
+}
+
+.intro,
+.matrix-heading p {
+    color: var(--slds-g-color-neutral-base-30, #5c5c5c);
+}
+
+.panel,
+.summary {
+    margin-top: var(--slds-g-spacing-3, 0.75rem);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-base-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-3, 0.5rem);
+    background: var(--slds-g-color-surface-container-1, #fff);
+}
+
+.summary {
+    padding: var(--slds-g-spacing-3, 0.75rem);
+    background: var(--slds-g-color-accent-container-1, #eef4ff);
+}
+
+.summary-text {
+    white-space: pre-wrap;
+    margin-top: var(--slds-g-spacing-1, 0.25rem);
+}
+
+.inputs,
+.matrix-heading,
+.legend {
+    padding: var(--slds-g-spacing-3, 0.75rem);
+}
+
+.inputs-header,
+.matrix-heading,
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-4, 1rem);
+}
+
+.controls {
+    display: grid;
+    align-items: end;
+    gap: var(--slds-g-spacing-3, 0.75rem);
+    margin-top: var(--slds-g-spacing-3, 0.75rem);
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 40em) {
+    .controls {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+}
+
+/* Rating pill, colour comes from the tone-* class. */
+.rating {
+    display: inline-flex;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+    align-items: center;
+    padding: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-3, 0.75rem);
+    border-radius: var(--slds-g-radius-border-3, 0.5rem);
+    color: var(--rja-tone-text);
+}
+
+.tone-low { background: var(--rja-tone-low); }
+.tone-low-med { background: var(--rja-tone-low-med); }
+.tone-medium { background: var(--rja-tone-medium); }
+.tone-med-high { background: var(--rja-tone-med-high); }
+.tone-high { background: var(--rja-tone-high); }
+.tone-none { background: var(--rja-tone-none); }
+
+button {
+    min-height: 2rem;
+    padding: 0 var(--slds-g-spacing-4, 1rem);
+    border-radius: var(--slds-g-radius-border-2, 0.25rem);
+    font: inherit;
+    font-weight: var(--slds-g-font-weight-6, 600);
+    cursor: pointer;
+}
+
+.set-rating {
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-accent-1, #0176d3);
+    background: var(--slds-g-color-accent-1, #0176d3);
+    color: var(--slds-g-color-on-accent-1, #fff);
+    white-space: nowrap;
+}
+
+.set-rating[aria-disabled='true'] {
+    border-color: var(--slds-g-color-border-base-2, #e5e5e5);
+    background: var(--slds-g-color-neutral-base-90, #e5e5e5);
+    color: var(--slds-g-color-neutral-base-40, #747474);
+    cursor: default;
+}
+
+:focus-visible {
+    outline: 2px solid var(--rja-focus);
+    outline-offset: 2px;
+}
+
+.matrix-heading {
+    border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-base-1, #c9c9c9);
+}
+
+table {
+    width: calc(100% - 1rem);
+    margin: 0.5rem;
+    border-collapse: separate;
+    border-spacing: 4px;
+    table-layout: fixed;
+    text-align: center;
+}
+
+.axis-title {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: var(--slds-g-font-weight-7, 700);
+    color: var(--slds-g-color-neutral-base-30, #5c5c5c);
+}
+
+.likelihood-axis {
+    width: 1.5rem;
+    vertical-align: middle;
+}
+
+.likelihood-axis span {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+.row-label {
+    width: 5rem;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.cell {
+    position: relative;
+    height: 2.75rem;
+    border-radius: var(--slds-g-radius-border-2, 0.25rem);
+    color: var(--rja-tone-text);
+    font-weight: var(--slds-g-font-weight-6, 600);
+    overflow-wrap: anywhere;
+}
+
+.cell.active {
+    outline: 3px solid var(--rja-focus);
+    outline-offset: -3px;
+}
+
+.legend ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--slds-g-spacing-1, 0.25rem) var(--slds-g-spacing-3, 0.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.swatch,
+.current-key {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: var(--slds-g-spacing-1, 0.25rem);
+    border-radius: 50%;
+}
+
+.current-key {
+    border: 2px solid var(--rja-focus);
+}

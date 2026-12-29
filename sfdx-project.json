@@ -1,0 +1,20 @@
+{
+  "packageDirectories": [
+    {
+      "versionName": "Initial release",
+      "versionNumber": "1.0.0.NEXT",
+      "path": "force-app",
+      "default": true,
+      "package": "RJA Financial Risk Rating",
+      "versionDescription": "Financial Risk Rating: Party Profile risk fields, decision matrix rating trigger, Risk Assessment LWC, Set Risk Rating flow and permission set."
+    }
+  ],
+  "name": "FinancialRiskManagement2027",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "68.0",
+  "packageAliases": {
+    "RJA Financial Risk Rating": "0HogK0000006s5lSAA",
+    "RJA Financial Risk Rating@1.0.0-1": "04tgK000000mT4XQAU"
+  }
+}

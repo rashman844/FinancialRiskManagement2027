@@ -1,0 +1,103 @@
+<template>
+    <lightning-card title="Risk assessment" icon-name="standard:default">
+        <div class="slds-var-p-horizontal_medium">
+            <p class="intro">Choose a likelihood and impact, then select Set Rating to save them to the Party Profile.</p>
+
+            <template lwc:if={hasError}>
+                <div class="slds-var-m-top_small slds-text-color_error" role="alert">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading risk assessment" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={shouldShowSummary}>
+                <section class="summary" aria-labelledby="summary-heading">
+                    <h2 id="summary-heading" class="slds-text-heading_small">AI risk summary</h2>
+                    <p class="summary-text">{summaryText}</p>
+                </section>
+            </template>
+
+            <section class="panel inputs" aria-labelledby="inputs-heading">
+                <div class="inputs-header">
+                    <h2 id="inputs-heading" class="slds-text-heading_small">Assessment inputs</h2>
+                    <div class={ratingClass} aria-live="polite" aria-atomic="true">
+                        <span>Current rating</span>
+                        <strong>{rating}</strong>
+                    </div>
+                </div>
+                <div class="controls">
+                    <lightning-combobox
+                        name="likelihood"
+                        label="Risk Likelihood"
+                        value={likelihoodValue}
+                        options={likelihoodOptions}
+                        onchange={handleLikelihoodChange}
+                    ></lightning-combobox>
+                    <lightning-combobox
+                        name="impact"
+                        label="Risk Impact"
+                        value={impactValue}
+                        options={impactOptions}
+                        onchange={handleImpactChange}
+                    ></lightning-combobox>
+                    <button type="button" class="set-rating" aria-disabled={setRatingDisabled} onclick={handleSetRating}>
+                        {saveLabel}
+                    </button>
+                </div>
+                <span role="status" class="slds-assistive-text">{statusMessage}</span>
+            </section>
+
+            <section class="panel matrix-panel" aria-labelledby="matrix-heading">
+                <div class="matrix-heading">
+                    <h2 id="matrix-heading" class="slds-text-heading_small">Risk heat map</h2>
+                    <p>Ratings for each likelihood and impact combination.</p>
+                </div>
+                <table>
+                    <caption class="slds-assistive-text">
+                        Risk ratings by likelihood and impact. The saved assessment is outlined.
+                    </caption>
+                    <thead>
+                        <tr>
+                            <td colspan="2"></td>
+                            <th colspan="5" scope="colgroup" class="axis-title">Impact</th>
+                        </tr>
+                        <tr>
+                            <td colspan="2"></td>
+                            <template for:each={impactColumns} for:item="column">
+                                <th key={column} scope="col">{column}</th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={rows} for:item="row">
+                            <tr key={row.likelihood}>
+                                <th lwc:if={row.first} rowspan="5" scope="rowgroup" class="axis-title likelihood-axis">
+                                    <span>Likelihood</span>
+                                </th>
+                                <th scope="row" class="row-label">{row.likelihood}</th>
+                                <template for:each={row.cells} for:item="cell">
+                                    <td key={cell.impact} class={cell.className}>
+                                        <span lwc:if={cell.active} class="slds-assistive-text">Saved assessment: </span>
+                                        <span>{cell.rating}</span>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+                <footer class="legend">
+                    <ul aria-label="Risk rating legend">
+                        <template for:each={legend} for:item="band">
+                            <li key={band.label}>
+                                <span class={band.swatch} aria-hidden="true"></span>
+                                <strong>{band.label}</strong>
+                            </li>
+                        </template>
+                    </ul>
+                    <span><span class="current-key" aria-hidden="true"></span>Saved assessment</span>
+                </footer>
+            </section>
+        </div>
+    </lightning-card>
+</template>
