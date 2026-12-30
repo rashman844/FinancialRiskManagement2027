@@ -6,7 +6,7 @@ Lets a risk team set a **Risk Likelihood** and **Risk Impact** for an Account an
 |---|---|
 | Package | RJA Financial Risk Rating (unlocked 2GP, no namespace) |
 | Package Id | `0HogK0000006s5lSAA` |
-| Version | 1.0.0-1 — `04tgK000000mT4XQAU` (created with `--skip-validation`, see [Packaging status](#packaging-status)) |
+| Version | 1.0.0-2 — `04tgK000000manZQAQ` (created with `--skip-validation`, see [Packaging status](#packaging-status)) |
 | API version | 68.0 |
 
 ## How it works
@@ -24,7 +24,11 @@ RJA_RiskRatingService ──► decision matrix  rja_finriskratingmatrix
 PartyProfile.rja_riskrating__c  ──► shown in the LWC / Flow
 ```
 
-The rating is only recalculated when Impact or Likelihood is new or has changed.
+Rating rules:
+
+- On insert, and whenever Impact or Likelihood changes, the rating is looked up in the matrix.
+- **Users can override the rating by hand** (it is editable on the record). Field history records the old value, who changed it and when, and the Risk Assessment component shows that in a banner with a **Revert to original values** button.
+- If a save changes the rating *and* the inputs together (which is what Revert does), the rating you supplied is kept instead of being recalculated.
 
 ## What is in the package
 
@@ -35,15 +39,21 @@ The rating is only recalculated when Impact or Likelihood is new or has changed.
 | `RJA_PartyProfileTrigger` | Apex trigger | Sets the rating before save |
 | `RJA_PartyProfileTriggerHandler` | Apex class | Trigger logic (bulk safe, one matrix load per transaction) |
 | `RJA_RiskRatingService` | Apex class | Matrix lookup with fall back |
-| `RJA_RiskAssessmentController` | Apex class | Backs the LWC (get / save, runs in user mode) |
+| `RJA_RiskAssessmentController` | Apex class | Backs the LWC (get / save / revert / generate summary, runs in user mode) |
+| `RJA_RiskHistoryService` | Apex class | Reads field history for the "last change" banner and revert |
+| `RJA_AiSummaryService` | Apex class | Runs the AI summary prompt template (mock result if unavailable) |
 | `rjaRiskAssessment` | Lightning web component | Account record page component |
 | `rja_setriskrating` | Screen flow ("Set Risk Rating") | Same capability as a flow, with reference tables |
 | `Account.rja_Set_Risk_Rating` | Quick action | Launches the flow from an Account |
 | `rja_labrjariskrating` | Permission set ("LabRJARiskRating") | Object, field, Apex and flow access |
 | `RJA_Business_Account_Record_Page`, `Account` view override | Lightning page | Puts the component on Business Accounts |
-| Test classes (`RJA_*Test`, `RJA_TestDataFactory`) | Apex | 100% coverage |
+| Test classes (`RJA_*Test`, `RJA_TestDataFactory`) | Apex | 44 tests; 100% on all classes except two (see below) |
 
-Not in the package (data, so it cannot be packaged): the decision matrix **rows** — loaded by `scripts/apex/loadFinRiskRatingMatrix.apex`.
+Not in the package:
+
+- The decision matrix **rows** (data) — loaded by `scripts/apex/loadFinRiskRatingMatrix.apex`.
+- `prompt-templates/` — the *Risk Management AI Summary* flex prompt template (`rja_riskmgmtaIsummary`). It needs Prompt Builder, which not every org has.
+- `activation/` — the Account view override that makes the Business Account page the default. Kept out so installing the package never replaces an org's existing Account page.
 
 ## Dependencies
 
@@ -52,7 +62,8 @@ The package has no package dependencies, but the target org needs:
 1. **Party Profile (`PartyProfile` object)** — part of Financial Services Cloud / the party data model. The package will not install without it.
 2. **Business Rules Engine / Decision Matrices** — for the rating matrix. Without it the solution still works using the built-in copy of the matrix, but ratings can then only be changed in code.
 3. **Lightning Experience** and Flow (screen flows).
-4. Permission set licence for Party Profile for any user who is assigned the permission set (the same licence you already use for Party Profile).
+4. *(Optional)* **Prompt Builder / Einstein generative AI**, only for the AI summary. Without it the summary button returns a labelled mock result.
+5. Permission set licence for Party Profile for any user who is assigned the permission set (the same licence you already use for Party Profile).
 
 ## The rating matrix
 
@@ -97,8 +108,9 @@ sf project deploy start --source-dir force-app --target-org <alias> --test-level
    sf org assign permset --name rja_labrjariskrating --on-behalf-of <username> --target-org <alias>
    ```
 
-3. **Page placement**: the package activates *Business Account Record Page* as the Account view page; the component only shows for the *Business_Account* record type. If your org already has its own Account page, open it in Lightning App Builder and drag **Risk Assessment** onto it instead.
-4. *(Optional)* Add the **Set Risk Rating** quick action to the Account page layout / highlights panel.
+3. **Page placement**: the package contains *Business Account Record Page*, but does not activate it. To use it, assign it in Lightning App Builder (ideally only to your business-account record type), or deploy `activation/` to make it the org default for Accounts. If you already have an Account page, drag **Risk Assessment** onto that instead.
+4. *(Optional)* Deploy the AI summary prompt template once Prompt Builder is enabled: `sf project deploy start -d prompt-templates --target-org <alias>`.
+5. *(Optional)* Add the **Set Risk Rating** quick action to the Account page layout / highlights panel.
 
 ## Using the components
 
@@ -108,9 +120,11 @@ Place on an Account record page. Pick a likelihood and impact, then select **Set
 
 | Property | Default | Description |
 |---|---|---|
-| `showAiSummary` | `false` | Shows the *AI Risk Summary* from the Party Profile when switched on |
+| `showAiSummary` | `false` | Shows the *AI Risk Summary* panel and a **Generate summary** button. Off by default; when off the summary is not even sent to the browser. |
 
-The component only shows the summary; populating `rja_airisksummary__c` is up to your own process (for example a prompt template or flow).
+**Generate summary** calls `RJA_AiSummaryService`, which runs the prompt template `rja_riskmgmtaIsummary` (*Risk Management AI Summary*, input: the Account record) through the standard *Prompt Template* action and stores the text in `rja_airisksummary__c`. The template is a **placeholder that returns a fixed mock result**; replace its prompt later, no code change is needed. If the template cannot run, the service returns a clearly labelled `MOCK RESULT:` text.
+
+The component also shows a warning banner if the decision matrix cannot be read and the built-in default ratings are being used.
 
 ### Set Risk Rating (flow)
 
@@ -126,8 +140,10 @@ npm run test:unit:coverage
 
 ## Packaging status
 
-Version `1.0.0-1` was built with `--skip-validation` because the Dev Hub cannot create a scratch org that contains the Party Profile object (it needs Financial Services Cloud, which is not available as a scratch org feature). Consequences:
+Versions `1.0.0-1` and `1.0.0-2` were built with `--skip-validation` because the Dev Hub cannot create a scratch org that contains the Party Profile object (it needs Financial Services Cloud, which is not available as a scratch org feature). Consequences:
 
 - It installs into sandboxes and dev orgs, but **it cannot be promoted** to a released version.
 - To release, create the version from a scratch org based on an org shape or snapshot of an FSC org, then run `sf package version create --code-coverage` and `sf package version promote`.
-- Apex tests pass in the development sandbox with 100% coverage on every class.
+- Apex tests pass in the development sandbox: 100% coverage on every class except `RJA_AiSummaryService` (89%) and `RJA_RiskHistoryService` (98%). The uncovered lines are the real platform prompt call and the history query mapping; the platform cannot run a prompt template, or create field history rows, inside a unit test.
+- A validated version needs an org shape: enable *Scratch Org Shape* in the source org (Setup), run `sf org create shape`, then put the returned shape id in `config/project-scratch-def.json` as `sourceOrg`.
+- The rating user in the Apex tests is an admin profile whose only access to the new fields comes from the permission set. A minimal-profile test is not possible because Party Profile access comes from licences that cannot be assigned in a unit test.

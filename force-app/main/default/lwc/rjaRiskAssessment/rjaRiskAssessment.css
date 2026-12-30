@@ -1,8 +1,9 @@
 /*
- * Styling follows SLDS 2: colours, spacing and radii come from global styling hooks
- * (--slds-g-*) with the fall back after the comma for older orgs. The five risk
- * bands are semantic colours with no SLDS equivalent, so they are defined once as
- * component-level custom properties below.
+ * SLDS 2: sizes, spacing, colours and radii use global styling hooks (--slds-g-*) with
+ * the fall back after the comma. Buttons, inputs, notifications and the spinner are base
+ * components / SLDS blueprints, so they pick up the org theme (including dark mode).
+ * The five risk bands are semantic colours with no SLDS equivalent, so they are defined
+ * once as component-level properties and always paired with dark text.
  */
 :host {
     display: block;
@@ -12,13 +13,19 @@
     --rja-tone-med-high: #fbd2a6;
     --rja-tone-high: #f5a79d;
     --rja-tone-none: var(--slds-g-color-neutral-base-95, #f3f3f3);
-    --rja-tone-text: var(--slds-g-color-neutral-base-10, #181818);
+    --rja-tone-text: #181818;
     --rja-focus: var(--slds-g-color-brand-base-50, #0176d3);
 }
 
 .intro,
 .matrix-heading p {
     color: var(--slds-g-color-neutral-base-30, #5c5c5c);
+}
+
+.change-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .panel,
@@ -34,17 +41,7 @@
     background: var(--slds-g-color-accent-container-1, #eef4ff);
 }
 
-.summary-text {
-    white-space: pre-wrap;
-    margin-top: var(--slds-g-spacing-1, 0.25rem);
-}
-
-.inputs,
-.matrix-heading,
-.legend {
-    padding: var(--slds-g-spacing-3, 0.75rem);
-}
-
+.summary-header,
 .inputs-header,
 .matrix-heading,
 .legend {
@@ -53,6 +50,17 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-4, 1rem);
+}
+
+.summary-text {
+    margin-top: var(--slds-g-spacing-2, 0.5rem);
+    white-space: pre-wrap;
+}
+
+.inputs,
+.matrix-heading,
+.legend {
+    padding: var(--slds-g-spacing-3, 0.75rem);
 }
 
 .controls {
@@ -86,44 +94,19 @@
 .tone-high { background: var(--rja-tone-high); }
 .tone-none { background: var(--rja-tone-none); }
 
-button {
-    min-height: 2rem;
-    padding: 0 var(--slds-g-spacing-4, 1rem);
-    border-radius: var(--slds-g-radius-border-2, 0.25rem);
-    font: inherit;
-    font-weight: var(--slds-g-font-weight-6, 600);
-    cursor: pointer;
-}
-
-.set-rating {
-    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-accent-1, #0176d3);
-    background: var(--slds-g-color-accent-1, #0176d3);
-    color: var(--slds-g-color-on-accent-1, #fff);
-    white-space: nowrap;
-}
-
-.set-rating[aria-disabled='true'] {
-    border-color: var(--slds-g-color-border-base-2, #e5e5e5);
-    background: var(--slds-g-color-neutral-base-90, #e5e5e5);
-    color: var(--slds-g-color-neutral-base-40, #747474);
-    cursor: default;
-}
-
-:focus-visible {
-    outline: 2px solid var(--rja-focus);
-    outline-offset: 2px;
-}
-
 .matrix-heading {
     border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-base-1, #c9c9c9);
 }
 
+/* Cells are separated by a surface-coloured border instead of table spacing. */
+.matrix-panel {
+    display: grid;
+}
+
 table {
-    width: calc(100% - 1rem);
-    margin: 0.5rem;
+    justify-self: stretch;
     border-collapse: separate;
-    border-spacing: 4px;
-    table-layout: fixed;
+    border-spacing: 0;
     text-align: center;
 }
 
@@ -134,12 +117,10 @@ table {
     color: var(--slds-g-color-neutral-base-30, #5c5c5c);
 }
 
-.axis-col {
-    width: 1.25rem;
-}
-
+/* Width 0 + nowrap makes these columns shrink to their content. */
+.axis-col,
 .label-col {
-    width: 4.25rem;
+    width: 0;
 }
 
 .likelihood-axis {
@@ -154,29 +135,30 @@ table {
 }
 
 .row-label {
-    padding: 0 var(--slds-g-spacing-1, 0.25rem) 0 0;
+    padding: 0 var(--slds-g-spacing-2, 0.5rem) 0 0;
     text-align: right;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+}
+
+.cell {
+    position: relative;
+    padding: var(--slds-g-spacing-3, 0.75rem);
+    border: var(--slds-g-sizing-border-2, 2px) solid var(--slds-g-color-surface-container-1, #fff);
+    border-radius: var(--slds-g-radius-border-2, 0.25rem);
+    background-clip: padding-box;
+    color: var(--rja-tone-text);
+    font-weight: var(--slds-g-font-weight-6, 600);
+    text-align: center;
+    vertical-align: middle;
 }
 
 thead th[scope='col'] {
     text-align: center;
 }
 
-.cell {
-    text-align: center;
-    vertical-align: middle;
-    position: relative;
-    height: 2.75rem;
-    border-radius: var(--slds-g-radius-border-2, 0.25rem);
-    color: var(--rja-tone-text);
-    font-weight: var(--slds-g-font-weight-6, 600);
-    overflow-wrap: anywhere;
-}
-
 .cell.active {
-    outline: 3px solid var(--rja-focus);
-    outline-offset: -3px;
+    outline: var(--slds-g-sizing-border-3, 3px) solid var(--rja-focus);
+    outline-offset: calc(-1 * var(--slds-g-sizing-border-3, 3px));
 }
 
 .legend ul {
@@ -191,12 +173,12 @@ thead th[scope='col'] {
 .swatch,
 .current-key {
     display: inline-block;
-    width: 0.75rem;
-    height: 0.75rem;
+    width: var(--slds-g-sizing-4, 0.75rem);
+    height: var(--slds-g-sizing-4, 0.75rem);
     margin-right: var(--slds-g-spacing-1, 0.25rem);
-    border-radius: 50%;
+    border-radius: var(--slds-g-radius-border-circle, 50%);
 }
 
 .current-key {
-    border: 2px solid var(--rja-focus);
+    border: var(--slds-g-sizing-border-2, 2px) solid var(--rja-focus);
 }

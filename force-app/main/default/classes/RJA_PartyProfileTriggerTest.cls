@@ -51,10 +51,42 @@ private class RJA_PartyProfileTriggerTest {
         PartyProfile profile = RJA_TestDataFactory.buildProfile(accountId(), 'Low', 'Rare');
         insert profile;
 
-        // Hand-edit the rating; renaming the record must not trigger a recalculation.
+        // Renaming the record must not trigger a recalculation.
         profile.rja_riskrating__c = 'High';
+        update profile;
         profile.Name = 'Renamed';
         update profile;
+        Assert.areEqual('High', [SELECT rja_riskrating__c FROM PartyProfile WHERE Id = :profile.Id].rja_riskrating__c);
+    }
+
+    @IsTest
+    static void manualRatingEditSticks() {
+        PartyProfile profile = RJA_TestDataFactory.buildProfile(accountId(), 'Low', 'Rare');
+        insert profile;
+
+        profile.rja_riskrating__c = 'Med/High';
+        update profile;
+        Assert.areEqual('Med/High', [SELECT rja_riskrating__c FROM PartyProfile WHERE Id = :profile.Id].rja_riskrating__c);
+    }
+
+    @IsTest
+    static void ratingEditedAlongsideInputsIsRespected() {
+        PartyProfile profile = RJA_TestDataFactory.buildProfile(accountId(), 'Low', 'Rare');
+        insert profile;
+
+        // Matrix would say High; the user (or a revert) explicitly asks for Medium.
+        profile.rja_riskimpact__c = 'High';
+        profile.rja_risklikelihood__c = 'Frequent';
+        profile.rja_riskrating__c = 'Medium';
+        update profile;
+        Assert.areEqual('Medium', [SELECT rja_riskrating__c FROM PartyProfile WHERE Id = :profile.Id].rja_riskrating__c);
+    }
+
+    @IsTest
+    static void ratingSuppliedOnInsertIsKept() {
+        PartyProfile profile = RJA_TestDataFactory.buildProfile(accountId(), 'Low', 'Rare');
+        profile.rja_riskrating__c = 'High';
+        insert profile;
         Assert.areEqual('High', [SELECT rja_riskrating__c FROM PartyProfile WHERE Id = :profile.Id].rja_riskrating__c);
     }
 
@@ -72,11 +104,27 @@ private class RJA_PartyProfileTriggerTest {
     }
 
     @IsTest
+    static void needsRatingRules() {
+        PartyProfile before = RJA_TestDataFactory.buildProfile(null, 'Low', 'Rare');
+        before.rja_riskrating__c = 'Low';
+        PartyProfile impactOnly = before.clone();
+        impactOnly.rja_riskimpact__c = 'High';
+        PartyProfile impactAndRating = impactOnly.clone();
+        impactAndRating.rja_riskrating__c = 'Medium';
+        PartyProfile blankInsert = new PartyProfile(Name = 'x');
+
+        Assert.isTrue(RJA_PartyProfileTriggerHandler.needsRating(blankInsert, null));
+        Assert.isFalse(RJA_PartyProfileTriggerHandler.needsRating(before, null), 'Rating supplied on insert');
+        Assert.isTrue(RJA_PartyProfileTriggerHandler.needsRating(impactOnly, before));
+        Assert.isFalse(RJA_PartyProfileTriggerHandler.needsRating(impactAndRating, before));
+        Assert.isFalse(RJA_PartyProfileTriggerHandler.needsRating(before.clone(), before));
+    }
+
+    @IsTest
     static void inputsChangedDetectsEachField() {
         PartyProfile before = RJA_TestDataFactory.buildProfile(null, 'Low', 'Rare');
         PartyProfile impactChanged = RJA_TestDataFactory.buildProfile(null, 'High', 'Rare');
         PartyProfile likelihoodChanged = RJA_TestDataFactory.buildProfile(null, 'Low', 'Likely');
-        Assert.isTrue(RJA_PartyProfileTriggerHandler.inputsChanged(before, null));
         Assert.isTrue(RJA_PartyProfileTriggerHandler.inputsChanged(impactChanged, before));
         Assert.isTrue(RJA_PartyProfileTriggerHandler.inputsChanged(likelihoodChanged, before));
         Assert.isFalse(RJA_PartyProfileTriggerHandler.inputsChanged(before.clone(), before));

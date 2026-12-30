@@ -26,6 +26,9 @@ public with sharing class RJA_RiskRatingService {
     @TestVisible
     private static Map<String, String> matrixCache;
 
+    // True when the decision matrix could not be read and the built-in table is in use.
+    private static Boolean usingDefaults = false;
+
     // Tests cannot create decision matrices (the platform blocks it), so they inject rows here instead.
     @TestVisible
     private static List<SObject> mockMatrixRows;
@@ -52,6 +55,12 @@ public with sharing class RJA_RiskRatingService {
         for (PartyProfile profile : profiles) {
             profile.rja_riskrating__c = lookup(matrix, profile.rja_riskimpact__c, profile.rja_risklikelihood__c);
         }
+    }
+
+    /** True when ratings are coming from the built-in table instead of the decision matrix. */
+    public static Boolean isUsingDefaults() {
+        getMatrix();
+        return usingDefaults;
     }
 
     /** Convenience single lookup, e.g. for the LWC. */
@@ -88,7 +97,12 @@ public with sharing class RJA_RiskRatingService {
     private static Map<String, String> getMatrix() {
         if (matrixCache == null) {
             Map<String, String> fromEngine = loadFromRulesEngine();
-            matrixCache = fromEngine.isEmpty() ? defaultMatrix() : fromEngine;
+            usingDefaults = fromEngine.isEmpty();
+            matrixCache = usingDefaults ? defaultMatrix() : fromEngine;
+            if (usingDefaults) {
+                // Visible in debug logs and surfaced to users by the LWC so a broken matrix is noticed.
+                System.debug(LoggingLevel.WARN, 'RJA_RiskRatingService: using the built-in default matrix.');
+            }
         }
         return matrixCache;
     }

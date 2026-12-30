@@ -234,6 +234,8 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>PartyProfile</object>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Asc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>

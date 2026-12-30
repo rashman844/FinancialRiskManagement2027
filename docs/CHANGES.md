@@ -63,3 +63,14 @@ Field history tracking is also enabled on the PartyProfile object (`PartyProfile
 - Unlocked 2GP package **RJA Financial Risk Rating** (`0HogK0000006s5lSAA`), version 1.0.0-1 (`04tgK000000mT4XQAU`), created with `--skip-validation`.
 - `README.md`: components, dependencies and deployment.
 - `package.json`, `jest.config.js`: LWC unit test tooling.
+
+## 8. Review follow-up
+
+- **Editable rating with history.** Users can edit `rja_riskrating__c`. The trigger recalculates only when Impact/Likelihood change *and* the rating was not changed in the same save. New `RJA_RiskHistoryService` reads the field history (`PartyProfileHistory`) and the component shows a banner: who changed it, when, the original and new values, and a **Revert to original values** button (`revertLastChange`; old values come from history on the server).
+- **Flow**: `Get Party Profile` now sorts by `CreatedDate` ascending, matching Apex (oldest profile wins). Duplicate profiles are not blocked, because other processes may legitimately create them; both paths pick the same one.
+- **AI summary**: `RJA_AiSummaryService` runs prompt template `rja_riskmgmtaIsummary` (*Risk Management AI Summary*, flex, input = Account) and falls back to a labelled mock result. The template (`prompt-templates/`) is a placeholder returning a mock result. `getAssessment` only returns the summary when the component's *Show AI summary* setting is on; **Generate summary** button added.
+- **SLDS 2**: Set Rating / Revert / Generate use `lightning-button`; notices use SLDS scoped-notification blueprints; hard-coded sizes replaced by styling hooks; unsupported hook removed. The SLDS linter reports no violations (was 14 warnings).
+- **LWC fixes**: spinner no longer spins without a record; load and action errors are shown separately; a failed cache refresh after a successful save is no longer reported as a save error; the heat map waits for the matrix instead of showing blanks.
+- **Hardening**: warning banner when the default matrix is in use; record-type visibility rule removed from the page; Account view override moved to `activation/` (not packaged); `RJA_AiSummaryService`, `RJA_RiskHistoryService` added to the permission set.
+- **Tests**: 44 Apex tests and 28 Jest tests.
+- **Packaging**: new version 1.0.0-2 (`04tgK000000manZQAQ`), still unvalidated (org shape is not enabled in the sandbox).

@@ -1,9 +1,14 @@
 /**
  * Handler for RJA_PartyProfileTrigger.
  *
- * Keeps rja_riskrating__c in step with Risk Impact and Risk Likelihood. The
- * rating is only recalculated when one of the two inputs is new or has changed,
- * so a manual edit to any other field never touches the rating.
+ * Keeps rja_riskrating__c in step with Risk Impact and Risk Likelihood.
+ *
+ * Rules:
+ *  - Insert: the rating is calculated unless the caller supplied one.
+ *  - Update: the rating is recalculated when Impact or Likelihood changed, UNLESS the
+ *    same save also changed the rating. Users are allowed to override the rating by hand
+ *    (field history records who and when), and that includes reverting to an old value.
+ *  - Editing the rating on its own, or any other field, never triggers a recalculation.
  */
 public with sharing class RJA_PartyProfileTriggerHandler {
 
@@ -18,7 +23,7 @@ public with sharing class RJA_PartyProfileTriggerHandler {
 
         for (PartyProfile profile : newRecords) {
             PartyProfile previous = oldRecords == null ? null : (PartyProfile) oldRecords.get(profile.Id);
-            if (inputsChanged(profile, previous)) {
+            if (needsRating(profile, previous)) {
                 toRate.add(profile);
             }
         }
@@ -30,13 +35,20 @@ public with sharing class RJA_PartyProfileTriggerHandler {
     }
 
     /**
-     * An insert always counts as a change. On update we compare impact and likelihood only.
+     * Decides whether the rating should be calculated for this record.
      */
     @TestVisible
-    private static Boolean inputsChanged(PartyProfile current, PartyProfile previous) {
+    private static Boolean needsRating(PartyProfile current, PartyProfile previous) {
         if (previous == null) {
-            return true;
+            // Insert: "-" is the picklist default, so treat it (and blank) as "not supplied".
+            return String.isBlank(current.rja_riskrating__c) || current.rja_riskrating__c == RJA_RiskRatingService.NONE;
         }
+        Boolean ratingEditedByUser = current.rja_riskrating__c != previous.rja_riskrating__c;
+        return inputsChanged(current, previous) && !ratingEditedByUser;
+    }
+
+    @TestVisible
+    private static Boolean inputsChanged(PartyProfile current, PartyProfile previous) {
         return current.rja_riskimpact__c != previous.rja_riskimpact__c
             || current.rja_risklikelihood__c != previous.rja_risklikelihood__c;
     }

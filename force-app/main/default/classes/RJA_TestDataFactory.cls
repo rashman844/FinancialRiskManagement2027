@@ -51,6 +51,21 @@ public class RJA_TestDataFactory {
     }
 
     /**
+     * Builds a field history row in the shape RJA_RiskHistoryService reads. History is not
+     * written in unit tests and cannot be inserted, so tests supply rows like this.
+     */
+    public static Map<String, Object> buildHistoryRow(String field, String oldValue, String newValue, Datetime changedAt, Id userId, String userName) {
+        return new Map<String, Object>{
+            'Field' => field,
+            'OldValue' => oldValue,
+            'NewValue' => newValue,
+            'CreatedDate' => JSON.serialize(changedAt).remove('"'),
+            'CreatedById' => userId,
+            'CreatedBy' => new Map<String, Object>{ 'Name' => userName }
+        };
+    }
+
+    /**
      * Builds an unsaved decision matrix row from "Impact|Likelihood|Rating". A rule with
      * only two parts produces invalid output JSON, to test the fall back.
      * Dynamic SObject so the tests compile where the Business Rules Engine is absent.

@@ -19,13 +19,6 @@
                     <value>false</value>
                 </componentInstanceProperties>
                 <identifier>rja_rjaRiskAssessment</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RecordType.DeveloperName}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Business_Account</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
