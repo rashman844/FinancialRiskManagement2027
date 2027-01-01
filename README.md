@@ -47,7 +47,7 @@ Rating rules:
 | `Account.rja_Set_Risk_Rating` | Quick action | Launches the flow from an Account |
 | `rja_labrjariskrating` | Permission set ("LabRJARiskRating") | Object, field, Apex and flow access |
 | `RJA_Business_Account_Record_Page`, `Account` view override | Lightning page | Puts the component on Business Accounts |
-| Test classes (`RJA_*Test`, `RJA_TestDataFactory`) | Apex | 47 tests; 100% on all classes except two (see below) |
+| Test classes (`RJA_*Test`, `RJA_TestDataFactory`) | Apex | 57 tests in the development sandbox; 100% on all classes except two (see below) |
 
 Not in the package:
 
@@ -137,6 +137,30 @@ sf apex run test --test-level RunLocalTests --code-coverage --result-format huma
 npm install
 npm run test:unit:coverage   # 31 Jest tests
 ```
+
+## Validation status
+
+Last validated on 1 January 2027 against the `riskmgmt` sandbox:
+
+| Check | Result |
+|---|---|
+| `sf project deploy start --dry-run -d force-app` | Succeeded, 22 of 22 components, no errors |
+| `sf apex run test --test-level RunLocalTests` | 57 of 57 tests passed, 92% test-run coverage |
+| `sf project deploy start --dry-run -d activation` | Succeeded |
+| `sf project deploy start --dry-run -d prompt-templates` | Fails in orgs without Prompt Builder ("Not available for deploy for this organization"); expected, see [Dependencies](#dependencies) |
+
+## Repository layout
+
+Only `force-app/` is in the package. The other folders are optional or for development:
+
+| Path | Purpose |
+|---|---|
+| `force-app/` | The package source |
+| `prompt-templates/`, `activation/` | Optional deploys, not in the package (see above) |
+| `scripts/apex/` | Loads the decision matrix rows after deploy |
+| `config/project-scratch-def.json` | Scratch org definition used when creating a package version |
+| `docs/CHANGES.md` | Change log |
+| `package.json`, `jest.config.js` | Jest setup for the LWC tests (`__tests__` folders are excluded from deploys by `.forceignore`) |
 
 ## Packaging status
 
