@@ -119,9 +119,10 @@ private class RJA_RiskAssessmentControllerTest {
         System.runAs(ratingUser()) {
             RJA_RiskAssessmentController.saveAssessment(acctId, 'Rare', 'Low');
             Datetime changedAt = Datetime.now();
-            // Pretend the previous save moved likelihood Frequent -> Rare and the rating High -> Low.
+            // Pretend likelihood has gone Frequent -> Possible -> Rare and the rating High -> Low since the start.
             RJA_RiskHistoryService.mockHistory = new List<Map<String, Object>>{
-                RJA_TestDataFactory.buildHistoryRow('rja_risklikelihood__c', 'Frequent', 'Rare', changedAt, UserInfo.getUserId(), 'Pat'),
+                RJA_TestDataFactory.buildHistoryRow('rja_risklikelihood__c', 'Frequent', 'Possible', changedAt.addDays(-1), UserInfo.getUserId(), 'Pat'),
+                RJA_TestDataFactory.buildHistoryRow('rja_risklikelihood__c', 'Possible', 'Rare', changedAt, UserInfo.getUserId(), 'Pat'),
                 RJA_TestDataFactory.buildHistoryRow('rja_riskrating__c', 'High', 'Low', changedAt, UserInfo.getUserId(), 'Pat')
             };
 

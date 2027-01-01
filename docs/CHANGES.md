@@ -46,7 +46,7 @@ Field history tracking is also enabled on the PartyProfile object (`PartyProfile
 - The design's "recommended / override / revert" panel and sample summary were removed, since values now come from the record.
 - New property `showAiSummary` (default off) shows or hides the AI Risk Summary.
 - Styled with SLDS 2 styling hooks; accessible markup (labels, live region, table caption).
-- Jest tests in `__tests__` (15 tests, 100% line coverage).
+- Jest tests in `__tests__` (31 tests, 100% line coverage).
 
 ## 6. Flow `rja_setriskrating` ("Set Risk Rating")
 
@@ -60,7 +60,7 @@ Field history tracking is also enabled on the PartyProfile object (`PartyProfile
 
 ## 7. Packaging and docs
 
-- Unlocked 2GP package **RJA Financial Risk Rating** (`0HogK0000006s5lSAA`), version 1.0.0-1 (`04tgK000000mT4XQAU`), created with `--skip-validation`.
+- Unlocked 2GP package **RJA Financial Risk Rating** (`0HogK0000006s5lSAA`), first version 1.0.0-1 (`04tgK000000mT4XQAU`), created with `--skip-validation`; see section 8 for later versions.
 - `README.md`: components, dependencies and deployment.
 - `package.json`, `jest.config.js`: LWC unit test tooling.
 
@@ -72,5 +72,6 @@ Field history tracking is also enabled on the PartyProfile object (`PartyProfile
 - **SLDS 2**: Set Rating / Revert / Generate use `lightning-button`; notices use SLDS scoped-notification blueprints; hard-coded sizes replaced by styling hooks; unsupported hook removed. The SLDS linter reports no violations (was 14 warnings).
 - **LWC fixes**: spinner no longer spins without a record; load and action errors are shown separately; a failed cache refresh after a successful save is no longer reported as a save error; the heat map waits for the matrix instead of showing blanks.
 - **Hardening**: warning banner when the default matrix is in use; record-type visibility rule removed from the page; Account view override moved to `activation/` (not packaged); `RJA_AiSummaryService`, `RJA_RiskHistoryService` added to the permission set.
-- **Tests**: 44 Apex tests and 28 Jest tests.
-- **Packaging**: new version 1.0.0-2 (`04tgK000000manZQAQ`), still unvalidated (org shape is not enabled in the sandbox).
+- **Tests**: 47 Apex tests and 31 Jest tests (see the final bullet for the history behaviour that changed the tests).
+- **Packaging**: version 1.0.0-3 (`04tgK000000mblFQAQ`) is the latest, still unvalidated (org shape is not enabled in the sandbox). 1.0.0-2 is `04tgK000000manZQAQ`.
+- **Original vs current.** The banner compares each field's *first* original value (old value of its earliest history row, ignoring rows logged at record creation) with its current value. A field that ended up back where it started counts as unchanged, and the banner disappears when nothing differs. **Revert to original values** restores those originals. The notice is amber, with the button on the right.

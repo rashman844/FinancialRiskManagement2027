@@ -6,7 +6,7 @@ Lets a risk team set a **Risk Likelihood** and **Risk Impact** for an Account an
 |---|---|
 | Package | RJA Financial Risk Rating (unlocked 2GP, no namespace) |
 | Package Id | `0HogK0000006s5lSAA` |
-| Version | 1.0.0-2 — `04tgK000000manZQAQ` (created with `--skip-validation`, see [Packaging status](#packaging-status)) |
+| Version | 1.0.0-3 — `04tgK000000mblFQAQ` (created with `--skip-validation`, see [Packaging status](#packaging-status)) |
 | API version | 68.0 |
 
 ## How it works
@@ -27,7 +27,7 @@ PartyProfile.rja_riskrating__c  ──► shown in the LWC / Flow
 Rating rules:
 
 - On insert, and whenever Impact or Likelihood changes, the rating is looked up in the matrix.
-- **Users can override the rating by hand** (it is editable on the record). Field history records the old value, who changed it and when, and the Risk Assessment component shows that in a banner with a **Revert to original values** button.
+- **Users can override the rating by hand** (it is editable on the record). Field history records every change. The Risk Assessment component shows an amber banner with, for each of likelihood, impact and rating, the **Original** value (before its first recorded change, ignoring the values set when the record was created) and the **Current** value, who made the latest change and when, and a **Revert to original values** button that restores the originals.
 - If a save changes the rating *and* the inputs together (which is what Revert does), the rating you supplied is kept instead of being recalculated.
 
 ## What is in the package
@@ -47,7 +47,7 @@ Rating rules:
 | `Account.rja_Set_Risk_Rating` | Quick action | Launches the flow from an Account |
 | `rja_labrjariskrating` | Permission set ("LabRJARiskRating") | Object, field, Apex and flow access |
 | `RJA_Business_Account_Record_Page`, `Account` view override | Lightning page | Puts the component on Business Accounts |
-| Test classes (`RJA_*Test`, `RJA_TestDataFactory`) | Apex | 44 tests; 100% on all classes except two (see below) |
+| Test classes (`RJA_*Test`, `RJA_TestDataFactory`) | Apex | 47 tests; 100% on all classes except two (see below) |
 
 Not in the package:
 
@@ -85,7 +85,7 @@ Any other combination that includes `-` gives `-`. To change a rating, edit the 
 ### Option A: install the package
 
 ```bash
-sf package install --package 04tgK000000mT4XQAU --target-org <alias> --wait 20 --security-type AdminsOnly
+sf package install --package 04tgK000000mblFQAQ --target-org <alias> --wait 20 --security-type AdminsOnly
 ```
 
 ### Option B: deploy the source
@@ -135,12 +135,12 @@ Screen flow for an Account (`recordId` is passed in). It finds the Account's Par
 ```bash
 sf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 20 --target-org <alias>
 npm install
-npm run test:unit:coverage
+npm run test:unit:coverage   # 31 Jest tests
 ```
 
 ## Packaging status
 
-Versions `1.0.0-1` and `1.0.0-2` were built with `--skip-validation` because the Dev Hub cannot create a scratch org that contains the Party Profile object (it needs Financial Services Cloud, which is not available as a scratch org feature). Consequences:
+Versions `1.0.0-1` to `1.0.0-3` were built with `--skip-validation` because the Dev Hub cannot create a scratch org that contains the Party Profile object (it needs Financial Services Cloud, which is not available as a scratch org feature). Consequences:
 
 - It installs into sandboxes and dev orgs, but **it cannot be promoted** to a released version.
 - To release, create the version from a scratch org based on an org shape or snapshot of an FSC org, then run `sf package version create --code-coverage` and `sf package version promote`.

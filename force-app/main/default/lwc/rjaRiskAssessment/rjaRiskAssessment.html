@@ -95,12 +95,9 @@
                                 </li>
                             </template>
                         </ul>
-                        <lightning-button
-                            class="slds-var-m-top_x-small"
-                            label="Revert to original values"
-                            onclick={handleRevert}
-                            disabled={isBusy}
-                        ></lightning-button>
+                    </div>
+                    <div class="slds-media__figure slds-media__figure_reverse">
+                        <lightning-button label="Revert to original values" onclick={handleRevert} disabled={isBusy}></lightning-button>
                     </div>
                 </div>
             </template>
